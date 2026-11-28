@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Единство — Панель Генерального директора</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232b75b8'/%3E%3Cstop offset='100%25' stop-color='%231a5a96'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 5 H95 V95 H20 A15 15 0 0 1 5 80 V20 A15 15 0 0 1 20 5 Z M50 50 L95 5 V95 Z' fill='url(%23g)' fill-rule='evenodd'/%3E%3Ccircle cx='28' cy='28' r='8' fill='white'/%3E%3C/svg%3E">
+    <style>
+        :root { --primary-blue: #1e73be; --primary-hover: #155a96; --bg-body: #f4f6f8; --bg-white: #ffffff; --text-main: #202124; --text-muted: #5f6368; --border-light: #e8eaed; --green: #10b981; --red: #ef4444; --orange: #f59e0b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); font-size: 14px; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Экран блокировки */
+        .lock-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1a252f; display: flex; justify-content: center; align-items: center; z-index: 9999; }
+        .lock-box { background: white; padding: 40px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .lock-box h2 { margin-bottom: 20px; color: #111; }
+        .lock-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 16px; text-align: center; outline: none; }
+        .lock-box input:focus { border-color: var(--primary-blue); }
+        .lock-box button { width: 100%; padding: 12px; background: var(--primary-blue); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 16px; transition: background 0.2s; }
+        .lock-box button:hover { background: var(--primary-hover); }
+        .error-msg { color: var(--red); font-size: 13px; margin-bottom: 10px; display: none; }
+
+        /* Сама панель */
+        .admin-layout { display: none; width: 100%; height: 100%; }
+        .sidebar { width: 260px; background: #1a252f; color: white; display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo-svg { width: 30px; height: 30px; }
+        .logo-text { font-size: 18px; font-weight: 700; color: #2f8be6; }
+        .sidebar-menu { list-style: none; padding: 20px 0; flex: 1; }
+        .sidebar-menu li { padding: 15px 20px; cursor: pointer; color: #a0aec0; display: flex; align-items: center; gap: 12px; transition: background 0.2s; }
+        .sidebar-menu li:hover { background: rgba(255,255,255,0.05); color: white; }
+        .sidebar-menu li.active { background: var(--primary-blue); color: white; border-left: 4px solid #fff; }
+        .sidebar-menu li svg { width: 20px; height: 20px; fill: currentColor; }
+        
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s; }
+        h1 { font-size: 24px; margin-bottom: 20px; color: #111; }
+        
+        /* Таблицы */
+        .table-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid var(--border-light); }
+        th { background: #f8f9fa; color: var(--text-muted); font-size: 13px; text-transform: uppercase; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-orange { background: #fef08a; color: #854d0e; }
+        .badge-red { background: #fecaca; color: #991b1b; }
+        .btn-sm { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .btn-approve { background: #dcfce7; color: #166534; margin-right: 5px; }
+        .btn-reject { background: #fecaca; color: #991b1b; }
+        
+        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; color: var(--text-muted); }
+        .empty-state img { width: 150px; margin-bottom: 15px; opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <!-- ЭКРАН БЛОКИРОВКИ -->
+    <div class="lock-screen" id="lockScreen">
+        <div class="lock-box">
+            <h2>⚙️ Вход для Ген. директора</h2>
+            <div id="step-password">
+                <div class="error-msg" id="err-pass">Неверный пароль</div>
+                <input type="password" id="adminPass" placeholder="Пароль">
+                <button onclick="checkPassword()">Далее</button>
+            </div>
+            <div id="step-pin" style="display: none;">
+                <div class="error-msg" id="err-pin">Неверный пин-код</div>
+                <input type="password" id="adminPin" placeholder="Пин-код" maxlength="4">
+                <button onclick="checkPin()">Войти</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ПАНЕЛЬ -->
+    <div class="admin-layout" id="adminLayout">
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2b75b8"/><stop offset="100%" stop-color="#1a5a96"/></linearGradient></defs>
+                    <path d="M20 5 H95 V95 H20 A15 15 0 0 1 5 80 V20 A15 15 0 0 1 20 5 Z M50 50 L95 5 V95 Z" fill="url(#lg)" fill-rule="evenodd"/>
+                    <circle cx="28" cy="28" r="8" fill="white"/>
+                </svg>
+                <div class="logo-text">Единство · Админ</div>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="active" onclick="switchTab('requests', this)">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                    Заявки
+                </li>
+                <li onclick="switchTab('schools', this)">
+                    <svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>
+                    Школы
+                </li>
+            </ul>
+            <div style="padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <a href="index.html" style="color: #a0aec0; text-decoration: none; font-size: 13px;">← На сайт</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="tab-requests" class="section active">
+                <h1>Заявки на подключение</h1>
+                <div class="table-card">
+                    <table>
+                        <thead><tr><th>Дата</th><th>ОО</th><th>Директор</th><th>Статус</th><th>Действия</th></tr></thead>
+                        <tbody id="requests-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-schools" class="section">
+                <h1>Подключенные школы</h1>
+                <div class="table-card">
+                    <table>
+                        <thead><tr><th>Школа</th><th>Директор</th><th>Город</th><th>Статус</th></tr></thead>
+                        <tbody id="schools-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        // Твой конфиг Firebase
+        const firebaseConfig = { apiKey: "AIzaSyAfsQzph07EyordNuzQqVkjnkDA50zVH_M", authDomain: "edinstvo-2e384.firebaseapp.com", projectId: "edinstvo-2e384", storageBucket: "edinstvo-2e384.firebasestorage.app", messagingSenderId: "41781047269", appId: "1:41781047269:web:f3582b693c2a9f7a7ac90c" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // "Спрятанные" пароли (Base64)
+        // В обычном виде: AdminEdinstvo2026 и 2013
+        const SECRET_PASS = "QWRtaW5FZGluc3R2bzIwMjY="; 
+        const SECRET_PIN = "MjAxMw==";
+
+        window.checkPassword = function() {
+            const input = document.getElementById('adminPass').value;
+            // Кодируем ввод пользователя в Base64 и сравниваем с константой
+            if (btoa(input) === SECRET_PASS) {
+                document.getElementById('step-password').style.display = 'none';
+                document.getElementById('step-pin').style.display = 'block';
+                document.getElementById('err-pass').style.display = 'none';
+            } else {
+                document.getElementById('err-pass').style.display = 'block';
+            }
+        };
+
+        window.checkPin = function() {
+            const input = document.getElementById('adminPin').value;
+            if (btoa(input) === SECRET_PIN) {
+                document.getElementById('lockScreen').style.display = 'none';
+                document.getElementById('adminLayout').style.display = 'flex';
+                loadData(); // Загружаем данные и включаем синхронизацию
+            } else {
+                document.getElementById('err-pin').style.display = 'block';
+            }
+        };
+
+        window.switchTab = function(tabId, element) {
+            document.querySelectorAll('.sidebar-menu li').forEach(li => li.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        };
+
+        // ФУНКЦИЯ СИНХРОНИЗАЦИИ (onSnapshot)
+        function loadData() {
+            // Слушаем заявки
+            onSnapshot(collection(db, "requests"), (snapshot) => {
+                const tbody = document.getElementById('requests-table-body');
+                tbody.innerHTML = '';
+                
+                if(snapshot.empty) {
+                    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><img src="https://cdn-icons-png.flaticon.com/512/5058/5058432.png" alt="Нет заявок"><h3>Заявок пока нет</h3><p>Как только школа подаст заявку, она появится здесь сама</p></div></td></tr>`;
+                } else {
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${new Date(data.createdAt).toLocaleDateString()}</td>
+                            <td><b>${data.shortName}</b></td>
+                            <td>${data.director.name}</td>
+                            <td><span class="badge ${data.status === 'На проверке' ? 'badge-orange' : (data.status === 'Одобрена' ? 'badge-green' : 'badge-red')}">${data.status}</span></td>
+                            <td>
+                                ${data.status === 'На проверке' ? `
+                                    <button class="btn-sm btn-approve" onclick="approveReq('${docSnap.id}')">Одобрить</button>
+                                    <button class="btn-sm btn-reject" onclick="rejectReq('${docSnap.id}')">Отклонить</button>
+                                ` : '—'}
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            });
+
+            // Слушаем школы
+            onSnapshot(collection(db, "schools"), (snapshot) => {
+                const tbody = document.getElementById('schools-table-body');
+                tbody.innerHTML = '';
+                
+                if(snapshot.empty) {
+                    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><img src="https://cdn-icons-png.flaticon.com/512/5058/5058432.png" alt="Нет школ"><h3>Школ пока нет</h3><p>Одобренные заявки перенесутся сюда</p></div></td></tr>`;
+                } else {
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><b>${data.shortName}</b></td>
+                            <td>${data.director.name}</td>
+                            <td>${data.city}</td>
+                            <td><span class="badge badge-green">Активна</span></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            });
+        }
+
+        // ФУНКЦИЯ ОДОБРЕНИЯ
+        window.approveReq = async function(id) {
+            if(!confirm("Одобрить заявку? Школа будет добавлена в список активных.")) return;
+            
+            try {
+                // Получаем данные заявки
+                const docSnap = await getDocs(query(collection(db, "requests"), where("__name__", "==", id)));
+                const data = docSnap.docs[0].data();
+
+                // Добавляем в школы
+                await addDoc(collection(db, "schools"), {
+                    fullName: data.fullName, 
+                    shortName: data.shortName, 
+                    city: data.city,
+                    capacity: data.capacity, 
+                    director: data.director, 
+                    status: "Активна", 
+                    createdAt: new Date().toISOString()
+                });
+                
+                // Меняем статус заявки
+                await updateDoc(doc(db, "requests", id), { status: "Одобрена" });
+                alert("Школа успешно подключена!");
+            } catch(e) { alert("Ошибка: " + e.message); }
+        };
+
+        // ФУНКЦИЯ ОТКЛОНЕНИЯ
+        window.rejectReq = async function(id) {
+            if(!confirm("Вы уверены, что хотите отклонить эту заявку?")) return;
+            try { 
+                await updateDoc(doc(db, "requests", id), { status: "Отклонена" }); 
+            } catch(e) { alert("Ошибка: " + e.message); }
+        };
+    </script>
+</body>
+</html>
