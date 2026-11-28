@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Единство — Подключение школы</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232b75b8'/%3E%3Cstop offset='100%25' stop-color='%231a5a96'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 5 H95 V95 H20 A15 15 0 0 1 5 80 V20 A15 15 0 0 1 20 5 Z M50 50 L95 5 V95 Z' fill='url(%23g)' fill-rule='evenodd'/%3E%3Ccircle cx='28' cy='28' r='8' fill='white'/%3E%3C/svg%3E">
+    <style>
+        :root { --primary-blue: #1e73be; --primary-hover: #155a96; --bg-light: #f8f9fb; --text-main: #202124; --text-muted: #5f6368; --border-light: #e8eaed; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-main); font-size: 16px; min-height: 100vh; padding-bottom: 50px; }
+        header { background: white; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; height: 72px; position: sticky; top: 0; z-index: 100; }
+        .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .logo-svg { width: 38px; height: 38px; }
+        .logo-text { font-size: 22px; font-weight: 800; color: #1a1a1a; letter-spacing: -0.5px; }
+        .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .form-card { background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); padding: 40px; display: none; }
+        .form-card.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { text-align: center; font-size: 28px; margin-bottom: 30px; color: #111; }
+        .role-selector { display: flex; gap: 20px; justify-content: center; margin-bottom: 30px; }
+        .role-btn { flex: 1; padding: 20px; border: 2px solid var(--border-light); border-radius: 12px; background: white; cursor: pointer; text-align: center; transition: all 0.3s; font-weight: 600; font-size: 16px; color: var(--text-muted); }
+        .role-btn:hover { border-color: var(--primary-blue); color: var(--primary-blue); background: #f8fbff; }
+        .role-btn.selected { border-color: var(--primary-blue); background: #e8f0fe; color: var(--primary-blue); }
+        .section-title { font-size: 18px; font-weight: 700; color: var(--primary-blue); margin: 30px 0 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border-light); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px; }
+        .form-row.full { grid-template-columns: 1fr; }
+        .input-group label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--text-muted); font-weight: 500; }
+        .input-group input, .input-group select { width: 100%; padding: 10px 14px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 14px; outline: none; background: #f8f9fa; transition: all 0.2s; }
+        .input-group input:focus, .input-group select:focus { border-color: var(--primary-blue); background: white; box-shadow: 0 0 0 3px rgba(30, 115, 190, 0.1); }
+        .input-group input:disabled { background: #e9ecef; color: #999; cursor: not-allowed; }
+        .file-upload { border: 2px dashed var(--border-light); border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; background: #f8f9fa; transition: all 0.2s; margin-bottom: 15px; }
+        .file-upload:hover { border-color: var(--primary-blue); background: #e8f0fe; }
+        .file-upload input[type="file"] { display: none; }
+        .file-upload p { color: var(--text-muted); font-size: 14px; margin-bottom: 5px; }
+        .file-upload span { font-size: 24px; }
+        .btn-submit { width: 100%; padding: 16px; background: linear-gradient(135deg, #2f8be6 0%, var(--primary-blue) 100%); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; margin-top: 20px; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(30, 115, 190, 0.4); }
+        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } .role-selector { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo-container">
+            <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2b75b8"/><stop offset="100%" stop-color="#1a5a96"/></linearGradient></defs>
+                <path d="M20 5 H95 V95 H20 A15 15 0 0 1 5 80 V20 A15 15 0 0 1 20 5 Z M50 50 L95 5 V95 Z" fill="url(#lg)" fill-rule="evenodd"/>
+                <circle cx="28" cy="28" r="8" fill="white"/>
+            </svg>
+            <div class="logo-text">Единство</div>
+        </a>
+    </header>
+    <div class="container">
+        <div id="step-role" class="form-card active">
+            <h1>Подключение образовательной организации</h1>
+            <p style="text-align: center; margin-bottom: 30px; color: var(--text-muted);">Укажите, кем вы являетесь, чтобы мы подготовили нужную форму.</p>
+            <div class="role-selector">
+                <button class="role-btn" onclick="selectRole('rep')">Я представитель ОО</button>
+                <button class="role-btn" onclick="selectRole('dir')">Я директор ОО</button>
+            </div>
+        </div>
+        <div id="step-form" class="form-card">
+            <h1>Заявка на подключение</h1>
+            <form id="schoolForm">
+                <div class="section-title">1. Реквизиты образовательной организации</div>
+                <div class="form-row full">
+                    <div class="input-group"><label>Полное наименование ОО *</label><input type="text" id="fullName" required placeholder="Например: Муниципальное бюджетное общеобразовательное учреждение..."></div>
+                </div>
+                <div class="form-row full">
+                    <div class="input-group"><label>Краткое наименование ОО *</label><input type="text" id="shortName" required placeholder="Например: МБОУ СОШ №1"></div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group"><label>Страна</label><input type="text" value="Россия" disabled></div>
+                    <div class="input-group"><label>Субъект РФ *</label><input type="text" id="region" required placeholder="Например: г. Москва"></div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group"><label>Населенный пункт *</label><input type="text" id="city" required placeholder="Город/село"></div>
+                    <div class="input-group"><label>Телефон ОО (+7...) *</label><input type="tel" id="phone" required placeholder="+7 (999) 123-45-67"></div>
+                </div>
+                <div class="form-row full">
+                    <div class="input-group"><label>Почта ОО *</label><input type="email" id="email" required placeholder="school@example.ru"></div>
+                </div>
+                
+                <div class="section-title">2. Наполняемость</div>
+                <div class="form-row">
+                    <div class="input-group"><label>Кол-во смен в ОО *</label><select id="shifts" required><option value="1">1 смена</option><option value="2">2 смены</option><option value="3">3 смены</option></select></div>
+                    <div class="input-group"><label>Фактическая *</label><input type="number" id="capacity_fact" required placeholder="238"></div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group"><label>Предельная</label><input type="number" id="capacity_max" placeholder="Например: 300"></div>
+                    <div class="input-group"><label>Пред. в одну смену</label><input type="number" id="capacity_shift" placeholder="Например: 250"></div>
+                </div>
+
+                <div class="section-title">3. Данные директора ОО</div>
+                <div class="form-row full">
+                    <div class="input-group"><label>ФИО директора *</label><input type="text" id="dirName" required placeholder="Иванов Иван Иванович"></div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group"><label>Телефон директора *</label><input type="tel" id="dirPhone" required placeholder="+7 (999) 123-45-67"></div>
+                    <div class="input-group"><label>Почта директора *</label><input type="email" id="dirEmail" required placeholder="director@example.ru"></div>
+                </div>
+                <div class="form-row full">
+                    <div class="input-group"><label>Номер для идентификации через ЕСИА "Мой Документ"</label><input type="text" disabled placeholder="Пока недоступно"></div>
+                </div>
+
+                <div class="section-title">4. Файлы</div>
+                <div class="file-upload" onclick="document.getElementById('file1').click()">
+                    <span>📄</span><p><b>Устав школы</b></p><p style="font-size: 12px;">Нажмите для загрузки скана или PDF</p>
+                    <input type="file" id="file1" accept=".pdf,.jpg,.png" onchange="updateFileName(this, 'name1')">
+                    <div id="name1" style="color: var(--primary-blue); font-weight: 600; margin-top: 5px;"></div>
+                </div>
+                <div class="file-upload" onclick="document.getElementById('file2').click()">
+                    <span>📄</span><p><b>Приказ о назначении ответственного</b> (если это не сам директор)</p><p style="font-size: 12px;">Нажмите для загрузки скана или PDF</p>
+                    <input type="file" id="file2" accept=".pdf,.jpg,.png" onchange="updateFileName(this, 'name2')">
+                    <div id="name2" style="color: var(--primary-blue); font-weight: 600; margin-top: 5px;"></div>
+                </div>
+                <button type="submit" class="btn-submit" id="submitBtn">Отправить заявку на проверку</button>
+            </form>
+        </div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        const firebaseConfig = { apiKey: "AIzaSyAfsQzph07EyordNuzQqVkjnkDA50zVH_M", authDomain: "edinstvo-2e384.firebaseapp.com", projectId: "edinstvo-2e384", storageBucket: "edinstvo-2e384.firebasestorage.app", messagingSenderId: "41781047269", appId: "1:41781047269:web:f3582b693c2a9f7a7ac90c" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        window.selectRole = function(role) {
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            setTimeout(() => {
+                document.getElementById('step-role').classList.remove('active');
+                document.getElementById('step-form').classList.add('active');
+                window.scrollTo(0, 0);
+            }, 300);
+        };
+        window.updateFileName = function(input, labelId) {
+            const label = document.getElementById(labelId);
+            if (input.files && input.files.length > 0) label.textContent = '✓ ' + input.files[0].name;
+            else label.textContent = '';
+        };
+        document.getElementById('schoolForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = 'Проверка...'; btn.disabled = true;
+            const shortName = document.getElementById('shortName').value.trim();
+            try {
+                const q = query(collection(db, "requests"), where("shortName", "==", shortName));
+                const querySnapshot = await getDocs(q);
+                if (!querySnapshot.empty) {
+                    alert('Школа с таким названием уже подала заявку!');
+                    btn.textContent = 'Отправить заявку на проверку'; btn.disabled = false; return;
+                }
+                btn.textContent = 'Отправка...';
+                await addDoc(collection(db, "requests"), {
+                    fullName: document.getElementById('fullName').value,
+                    shortName: shortName,
+                    region: document.getElementById('region').value,
+                    city: document.getElementById('city').value,
+                    phone: document.getElementById('phone').value,
+                    email: document.getElementById('email').value,
+                    capacity: {
+                        shifts: document.getElementById('shifts').value,
+                        fact: document.getElementById('capacity_fact').value,
+                        max: document.getElementById('capacity_max').value,
+                        shift: document.getElementById('capacity_shift').value
+                    },
+                    director: {
+                        name: document.getElementById('dirName').value,
+                        phone: document.getElementById('dirPhone').value,
+                        email: document.getElementById('dirEmail').value
+                    },
+                    status: "На проверке",
+                    createdAt: new Date().toISOString()
+                });
+                alert('Заявка отправлена! Ожидайте одобрения.');
+                window.location.href = 'index.html';
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+                btn.textContent = 'Отправить заявку на проверку'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
