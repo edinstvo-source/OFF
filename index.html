@@ -1,1 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Единство — Электронный журнал</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232b75b8'/%3E%3Cstop offset='100%25' stop-color='%231a5a96'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 5 H95 V95 H20 A15 15 0 0 1 5 80 V20 A15 15 0 0 1 20 5 Z M50 50 L95 5 V95 Z' fill='url(%23g)' fill-rule='evenodd'/%3E%3Ccircle cx='28' cy='28' r='8' fill='white'/%3E%3C/svg%3E">
+    <style>
+        :root { --primary-blue: #1e73be; --primary-hover: #155a96; --bg-light: #f8f9fb; --text-main: #202124; --text-muted: #5f6368; --border-light: #e8eaed; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #ffffff; color: var(--text-main); font-size: 16px; line-height: 1.6; overflow-x: hidden; }
 
+        header { position: fixed; top: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; height: 72px; z-index: 1000; }
+        .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; cursor: pointer; }
+        .logo-svg { width: 38px; height: 38px; }
+        .logo-text { font-size: 22px; font-weight: 800; color: #1a1a1a; letter-spacing: -0.5px; }
+        
+        .nav-menu { display: flex; gap: 30px; }
+        .nav-menu a { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 15px; cursor: pointer; transition: color 0.3s; }
+        .nav-menu a:hover, .nav-menu a.active { color: var(--primary-blue); }
+        
+        .btn { display: inline-block; padding: 12px 28px; border-radius: 8px; font-weight: 600; text-decoration: none; text-align: center; transition: all 0.3s ease; font-size: 15px; border: none; cursor: pointer; }
+        .btn-primary { background: linear-gradient(135deg, #2f8be6 0%, var(--primary-blue) 100%); color: white; box-shadow: 0 4px 15px rgba(30, 115, 190, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(30, 115, 190, 0.4); }
+        .btn-outline { background: transparent; color: var(--primary-blue); border: 2px solid var(--primary-blue); }
+        .btn-outline:hover { background: var(--primary-blue); color: white; }
+
+        .page-section { display: none; padding-top: 72px; min-height: 100vh; }
+        .page-section.active { display: block; animation: fadeInUp 0.6s ease forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hero { padding: 120px 20px 80px; text-align: center; position: relative; overflow: hidden; min-height: calc(100vh - 72px); display: flex; align-items: center; justify-content: center; background: linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.95)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat; }
+        #snow-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .hero-content { position: relative; z-index: 1; max-width: 800px; }
+        .hero h1 { font-size: 52px; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 24px; color: #111; line-height: 1.1; }
+        .hero p { font-size: 20px; color: var(--text-muted); max-width: 700px; margin: 0 auto 40px; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .section-title { text-align: center; margin-bottom: 60px; }
+        .section-title h2 { font-size: 36px; font-weight: 800; color: #111; margin-bottom: 15px; }
+        
+        .features-section { padding: 80px 20px; background: var(--bg-light); }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        .feature-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid var(--border-light); transition: transform 0.3s; display: flex; flex-direction: column; }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(30, 115, 190, 0.1); }
+        .feature-img { width: 100%; height: 200px; object-fit: cover; border-bottom: 1px solid var(--border-light); }
+        .feature-content { padding: 30px; flex: 1; display: flex; flex-direction: column; }
+        .feature-content h3 { font-size: 22px; margin-bottom: 15px; color: #111; }
+        .feature-content p { color: var(--text-muted); font-size: 15px; flex: 1; }
+
+        .about-section { padding: 80px 20px; background: white; }
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+        .about-image { border-radius: 30px; height: 400px; background: url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=2070&auto=format&fit=crop') center/cover; box-shadow: 0 20px 40px rgba(30, 115, 190, 0.1); }
+
+        .contacts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; max-width: 1000px; margin: 0 auto; }
+        .contact-card { background: var(--bg-light); padding: 30px; border-radius: 16px; text-align: center; border: 1px solid var(--border-light); transition: all 0.3s; }
+        .contact-card:hover { transform: translateY(-5px); border-color: var(--primary-blue); }
+        .contact-icon { font-size: 32px; margin-bottom: 15px; color: var(--primary-blue); }
+        .contact-card a { color: var(--primary-blue); text-decoration: none; font-weight: 500; }
+
+        .faq-list { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
+        .faq-item { background: var(--bg-light); border-radius: 12px; border: 1px solid var(--border-light); overflow: hidden; }
+        .faq-question { padding: 20px 25px; font-weight: 600; font-size: 16px; cursor: pointer; display: flex; justify-content: space-between; }
+        .faq-question::after { content: '+'; color: var(--primary-blue); font-size: 24px; }
+        .faq-item.active .faq-question::after { transform: rotate(45deg); }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s; padding: 0 25px; color: var(--text-muted); }
+        .faq-item.active .faq-answer { max-height: 200px; padding: 0 25px 20px 25px; }
+
+        footer { padding: 40px 20px; text-align: center; border-top: 1px solid var(--border-light); color: var(--text-muted); font-size: 14px; background: white; }
+        @media (max-width: 768px) { .nav-menu { display: none; } .about-grid { grid-template-columns: 1fr; } .hero h1 { font-size: 36px; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container" onclick="showPage('home')">
+            <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#2b75b8"/>
+                        <stop offset="100%" stop-color="#1a5a96"/>
+                    </linearGradient>
+                </defs>
+                <path d="M20 5 H95 V95 H20 A15 15 0 0 1 5 80 V20 A15 15 0 0 1 20 5 Z M50 50 L95 5 V95 Z" fill="url(#lg)" fill-rule="evenodd"/>
+                <circle cx="28" cy="28" r="8" fill="white"/>
+            </svg>
+            <div class="logo-text">Единство</div>
+        </div>
+        <nav class="nav-menu">
+            <a onclick="showPage('home')" class="active" id="nav-home">Главная</a>
+            <a onclick="showPage('features')" id="nav-features">Преимущества</a>
+            <a onclick="showPage('help')" id="nav-help">Помощь</a>
+            <a onclick="showPage('about')" id="nav-about">О нас</a>
+            <a onclick="showPage('contacts')" id="nav-contacts">Контакты</a>
+        </nav>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <a href="podkluchenie.html" class="btn btn-outline" style="padding: 10px 24px; text-decoration: none;">Подключить школу</a>
+            <a href="login.html" id="headerLoginBtn" class="btn btn-primary header-login-btn" style="padding: 10px 24px; display: none;">Войти</a>
+        </div>
+    </header>
+
+    <section id="page-home" class="page-section active">
+        <div class="hero">
+            <canvas id="snow-canvas"></canvas>
+            <div class="hero-content">
+                <h1>Единая образовательная сеть</h1>
+                <p>Современный электронный журнал и дневник для школ. Безопасный, быстрый и удобный инструмент для учителей, учеников и родителей.</p>
+                <div style="display: flex; justify-content: center; gap: 20px;">
+                    <a href="login.html" class="btn btn-primary" style="padding: 16px 40px; font-size: 18px; text-decoration: none;">Войти в систему</a>
+                    <button class="btn btn-outline" onclick="showPage('features')" style="padding: 16px 40px; font-size: 18px;">Узнать больше</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-features" class="page-section">
+        <div class="features-section">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Почему выбирают «Единство»?</h2>
+                    <p>Все, что нужно школе — в одном месте</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=800&auto=format&fit=crop" class="feature-img" alt="Ученики">
+                        <div class="feature-content">
+                            <h3>Быстро и удобно</h3>
+                            <p>Интуитивно понятный интерфейс, который не требует обучения. Работает на любых устройствах, от смартфона до ПК.</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=800&auto=format&fit=crop" class="feature-img" alt="Безопасность">
+                        <div class="feature-content">
+                            <h3>Безопасность данных</h3>
+                            <p>Надежное хранение информации. Доступ к оценкам и личным данным есть только у авторизованных пользователей.</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=800&auto=format&fit=crop" class="feature-img" alt="Оценки">
+                        <div class="feature-content">
+                            <h3>Прозрачность оценок</h3>
+                            <p>Родители всегда в курсе успеваемости ребенка. Электронный дневник с детальной статистикой и домашними заданиями.</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=800&auto=format&fit=crop" class="feature-img" alt="Класс">
+                        <div class="feature-content">
+                            <h3>Мультишкольная сеть</h3>
+                            <p>Платформа легко масштабируется под любую образовательную организацию и объединяет школы в единую сеть.</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=800&auto=format&fit=crop" class="feature-img" alt="Технологии">
+                        <div class="feature-content">
+                            <h3>Современные технологии</h3>
+                            <p>Приложение работает на базе облачных технологий. Данные не потеряются, а обновления применяются автоматически.</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=800&auto=format&fit=crop" class="feature-img" alt="Учитель">
+                        <div class="feature-content">
+                            <h3>Для всех участников</h3>
+                            <p>Отдельные панели для директора (управление школой), учителя (журнал) и ученика (дневник и расписание).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-help" class="page-section">
+        <div style="padding: 80px 20px; background: white;">
+            <div class="container">
+                <div class="section-title"><h2>Центр помощи</h2></div>
+                <div class="faq-list">
+                    <div class="faq-item"><div class="faq-question" onclick="this.parentElement.classList.toggle('active')">Как получить доступ?</div><div class="faq-answer">Обратитесь к администратору вашей школы.</div></div>
+                    <div class="faq-item"><div class="faq-question" onclick="this.parentElement.classList.toggle('active')">Забыл пароль?</div><div class="faq-answer">Нажмите «Забыли пароль» на странице входа.</div></div>
+                    <div class="faq-item"><div class="faq-question" onclick="this.parentElement.classList.toggle('active')">Можно ли пользоваться с телефона?</div><div class="faq-answer">Да, интерфейс полностью адаптивен.</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-about" class="page-section">
+        <div class="about-section">
+            <div class="container">
+                <div class="about-grid">
+                    <div>
+                        <h2 style="font-size: 36px; margin-bottom: 20px;">Мы создаем будущее образования</h2>
+                        <p style="color: var(--text-muted); font-size: 16px; margin-bottom: 20px;">«Единство» — это команда разработчиков и педагогов, которая объединила усилия, чтобы сделать школьную жизнь проще и прозрачнее.</p>
+                        <p style="color: var(--text-muted); font-size: 16px;">Наша миссия — дать каждой школе России современный цифровой инструмент, который экономит время учителей и помогает родителям.</p>
+                    </div>
+                    <div class="about-image"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-contacts" class="page-section">
+        <div style="padding: 80px 20px; background: var(--bg-light);">
+            <div class="container">
+                <div class="section-title"><h2>Свяжитесь с нами</h2></div>
+                <div class="contacts-grid">
+                    <div class="contact-card">
+                        <div class="contact-icon">✉️</div>
+                        <h3>Официальная почта</h3>
+                        <a href="mailto:toredinstvo@mail.ru">toredinstvo@mail.ru</a>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-icon">💬</div>
+                        <h3>ВКонтакте</h3>
+                        <a href="https://vk.ru/toredinstvooff" target="_blank">vk.ru/toredinstvooff</a>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-icon">📞</div>
+                        <h3>Телефон</h3>
+                        <a href="tel:+79803488898">+7 980 348 88 98</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div>© 2009–2026 Электронный журнал «Единство»</div>
+        <div style="margin-top: 10px; font-size: 13px;">Все права защищены. <a href="admin.html" style="color: #ccc; text-decoration: none; font-size: 16px; margin-left: 10px;">⚙️</a></div>
+    </footer>
+
+    <script>
+        function showPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById('nav-' + pageId).classList.add('active');
+            window.scrollTo(0, 0);
+            const btn = document.getElementById('headerLoginBtn');
+            if(pageId === 'home') btn.style.display = 'none';
+            else btn.style.display = 'block';
+        }
+        const canvas = document.getElementById('snow-canvas');
+        if(canvas) {
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = canvas.parentElement.offsetWidth;
+            let height = canvas.height = canvas.parentElement.offsetHeight;
+            const snowflakes = Array.from({ length: 80 }).map(() => ({ x: Math.random() * width, y: Math.random() * height, r: Math.random() * 2 + 1, sY: Math.random() * 1 + 0.5, sX: Math.random() * 1 - 0.5 }));
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = 'rgba(30, 115, 190, 0.6)';
+                ctx.beginPath();
+                snowflakes.forEach(s => { ctx.moveTo(s.x, s.y); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); });
+                ctx.fill();
+                snowflakes.forEach(s => { s.y += s.sY; s.x += s.sX; if(s.y > height) { s.y = -10; s.x = Math.random()*width; } });
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
+    </script>
+</body>
+</html>
